@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title></title> 
+  <style>
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', sans-serif; background-color: #000; overflow: hidden; }
+    iframe { width: 100vw; height: 100vh; border: none; display: block; z-index: 1; }
+    #vipPanel { position: fixed; top: 0; left: 0; width: 100%; padding: 10px 16px; background: #111; color: #10072c; border-bottom: 2px solid #10072c; box-shadow: 0 2px 12px rgba(0,0,0,0.3); font-size: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 10000; font-family: 'Segoe UI', sans-serif; }
+    #vipPanel span { white-space: nowrap; }
+    .period-label { color: white; }
+    .timer-label { color: #fff; }
+    .ai-label { color: #ffffff; }
+    .ai-value { color: #ffffff; text-shadow: 0 0 4px #000000; font-weight: bold; }
+    #toggleIcon { position: fixed; bottom: 24px; right: 24px; width: 58px; height: 58px; font-size: 28px; border-radius: 50%; background: linear-gradient(145deg, #00f0ff, #005f99); color: white; border: 2px solid #00eaff; box-shadow: 0 0 12px #00f0ff88, 0 0 18px #00eaff99, inset 0 0 8px #00eaff55; display: none; cursor: pointer; z-index: 10001; transition: all 0.3s ease; }
+    #toggleIcon:hover { transform: scale(1.1); }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+    /* Password overlay UI upgrade */
+    #passwordOverlay {
+      position: fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      z-index:20000;
+      color:white;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .login-card {
+      background: rgba(255,255,255,0.05);
+      padding: 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    #passwordOverlay h2 {
+      margin-bottom: 15px;
+      font-weight: 500;
+    }
+    #passwordOverlay input {
+      padding:12px;
+      font-size:16px;
+      border-radius:8px;
+      border:none;
+      outline:none;
+      text-align:center;
+      background: rgba(255,255,255,0.15);
+      color:white;
+      width: 200px;
+      margin-bottom: 10px;
+    }
+    #passwordOverlay input::placeholder {
+      color: #ccc;
+    }
+    #passwordOverlay button {
+      padding:12px 25px;
+      font-size:16px;
+      background: linear-gradient(145deg, #00f0ff, #005f99);
+      color:white;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      box-shadow: 0 0 12px #00f0ff88, inset 0 0 8px #00eaff55;
+      transition: all 0.3s ease;
+    }
+    #passwordOverlay button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #00f0ffcc, inset 0 0 12px #00eaff77;
+    }
+    #errorMsg {
+      color:#ff4d4d;
+      margin-top:8px;
+      font-size:14px;
+    }
+  </style> 
+</head> 
+<body> 
+
+  <!-- Password Overlay -->
+  <div id="passwordOverlay">
+    <div class="login-card">
+      <h2>Enter Password</h2>
+      <input type="password" id="passwordInput" placeholder="Password">
+      <br>
+      <button onclick="checkPassword()">Login</button>
+      <div id="errorMsg"></div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <iframe id="mainFrame" src="https://cklottery.cc/#/register?invitationCode=81158469088" style="display:none;"></iframe> 
+  <div id="vipPanel" ondblclick="hidePanel()" style="display:none;"> 
+    <span class="period-label">CkMod : <span id="period1m">20250721100010526</span></span> 
+    <span class="timer-label">Time: <span id="timer1m">00:10</span></span> 
+    <span class="ai-label">AI: <span id="randomWord" class="ai-value">Big</span></span> 
+  </div> 
+  <button id="toggleIcon" onclick="showPanel()" title="Show Panel">♥️</button> 
+
+  <script>
+    const CORRECT_PASSWORDS = ["GhostCk2025", "Ghost225"]; // multiple passwords
+
+    function checkPassword() {
+      const inputVal = document.getElementById("passwordInput").value;
+      if (CORRECT_PASSWORDS.includes(inputVal)) {
+        localStorage.setItem("vipAccess", "true");
+        document.getElementById("passwordOverlay").style.display = "none";
+        document.getElementById("mainFrame").style.display = "block";
+        document.getElementById("vipPanel").style.display = "flex";
+      } else {
+        document.getElementById("errorMsg").innerText = "❌ Wrong password!";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.getItem("vipAccess") === "true") {
+        document.getElementById("passwordOverlay").style.display = "none";
+        document.getElementById("mainFrame").style.display = "block";
+        document.getElementById("vipPanel").style.display = "flex";
+      }
+      updateData();
+      setInterval(updateData, 1000);
+    });
+
+    const vipPanel = document.getElementById('vipPanel');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const randomWordEl = document.getElementById('randomWord');
+
+    function hidePanel() {
+      vipPanel.style.display = 'none';
+      toggleIcon.style.display = 'block';
+    }
+    function showPanel() {
+      vipPanel.style.display = 'flex';
+      toggleIcon.style.display = 'none';
+    }
+
+    let lastMinute = -1;
+    const words = ['Big', 'Small'];
+
+    function updateData() {
+      if (!document.getElementById("vipPanel").style.display || document.getElementById("vipPanel").style.display === "none") return;
+      const now = new Date();
+      const seconds = now.getUTCSeconds();
+      const remainingSeconds = 60 - seconds;
+      const minutes = now.getUTCMinutes();
+      const hours = now.getUTCHours();
+      const totalMinutes = hours * 60 + minutes;
+
+      if (seconds === 0 && lastMinute !== minutes) {
+        randomWordEl.textContent = words[Math.floor(Math.random() * words.length)];
+        lastMinute = minutes;
+      }
+
+      const year = now.getUTCFullYear();
+      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(now.getUTCDate()).padStart(2, '0');
+      const dateStr = `${year}${month}${day}`;
+      const periodNumber = dateStr + '1000' + String(10001 + totalMinutes);
+      document.getElementById('period1m').textContent = periodNumber;
+
+      const formattedTime = `00:${String(remainingSeconds).padStart(2, '0')}`;
+      document.getElementById('timer1m').textContent = formattedTime;
+    }
+  </script> 
+</body>
+</html>
